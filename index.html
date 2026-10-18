@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Mecha Grid Tactics — juego táctico por turnos de mechas sobre una rejilla isométrica: 8 misiones de campaña, gestión térmica, flanqueo y ventaja de altura.">
+  <title>Mecha Grid Tactics — Comando Táctico de Mechas</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpolygon points='32,4 56,18 56,46 32,60 8,46 8,18' fill='%231a2016' stroke='%2378d478' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23f0a848'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ============================ PANTALLA: MENÚ ============================ -->
+  <div id="screen-menu" class="screen screen-menu">
+
+    <header class="menu-hero">
+      <p class="hero-kicker">// EXPEDIENTE DE CAMPAÑA · FRENTE ORIENTAL</p>
+      <h1 id="game-title">MECHA&nbsp;GRID&nbsp;TACTICS</h1>
+      <p class="hero-sub">
+        Comanda al escuadrón <strong>Lobo de Hierro</strong> sobre una rejilla isométrica.
+        Gestiona el <strong>calor</strong> de tus reactores, flanquea al enemigo y domina
+        las alturas. Ocho misiones. Cero cuartel.
+      </p>
+      <p id="menu-progress" class="menu-progress">Progreso: 0/8 misiones</p>
+    </header>
+
+    <main class="menu-grid">
+
+      <section class="menu-block" aria-labelledby="campaign-heading">
+        <h2 id="campaign-heading">⚑ Campaña</h2>
+        <div id="mission-cards" class="mission-cards" role="list">
+          <!-- tarjetas de misión generadas por app.js -->
+        </div>
+        <button type="button" id="btn-continue" class="btn btn-primary btn-continue">▶ CONTINUAR CAMPAÑA</button>
+      </section>
+
+      <aside class="menu-block" aria-labelledby="squad-heading">
+        <h2 id="squad-heading">⚙ Escuadrón Lobo de Hierro</h2>
+        <div id="squad-rows" class="squad-rows">
+          <!-- filas de personalización generadas por app.js -->
+        </div>
+
+        <h3 class="accent-heading">🎨 Esquema de pintura</h3>
+        <div id="accent-swatches" class="accent-swatches" role="group" aria-label="Esquema de pintura del escuadrón">
+          <!-- muestras generadas por app.js -->
+        </div>
+
+        <button type="button" id="btn-reset" class="btn btn-danger">⌫ BORRAR PROGRESO</button>
+      </aside>
+
+    </main>
+
+    <footer class="menu-foot">
+      <p>Ratón: clic para mover · rueda para zoom · doble clic para centrar · clic derecho para cancelar<br>
+        Táctil: toca para mover · pellizca para zoom · mantén y arrastra para desplazar el mapa</p>
+    </footer>
+  </div>
+
+  <!-- ============================ PANTALLA: BATALLA ============================ -->
+  <div id="screen-battle" class="screen screen-battle hidden">
+
+    <header class="battle-header">
+      <button type="button" id="btn-exit" class="btn btn-icon" title="Abandonar misión">⟵</button>
+      <span id="mission-chip" class="mission-chip">M1</span>
+      <span id="mission-name-hud" class="mission-name-hud">—</span>
+      <div class="objective-wrap">
+        <span id="objective-label" class="objective-label">OBJETIVO</span>
+        <span id="objective-hud" class="objective-hud">—</span>
+      </div>
+      <span id="turn-counter" class="turn-counter">TURNO 1</span>
+      <button type="button" id="btn-mute" class="btn btn-icon" title="Silenciar audio">🔊</button>
+      <button type="button" id="btn-help" class="btn btn-icon" title="Ayuda">?</button>
+    </header>
+
+    <div class="battle-body">
+
+      <aside class="panel roster-panel" aria-label="Escuadrón">
+        <h2 class="panel-title">ESCUADRÓN</h2>
+        <div id="roster-list" class="roster-list">
+          <!-- unidades generadas por app.js -->
+        </div>
+
+        <h2 class="panel-title log-title">REGISTRO DE COMBATE</h2>
+        <div id="battle-log" class="battle-log" aria-live="polite">
+          <!-- entradas generadas por app.js -->
+        </div>
+      </aside>
+
+      <main class="battle-stage" aria-label="Campo de batalla isométrico">
+        <canvas id="game-canvas"></canvas>
+        <div id="turn-banner" class="turn-banner" aria-hidden="true"></div>
+        <div id="hint-bar" class="hint-bar" aria-live="polite">Selecciona una unidad del escuadrón.</div>
+        <div id="tile-tooltip" class="tile-tooltip" aria-hidden="true"></div>
+      </main>
+
+    </div>
+
+    <footer class="action-bar">
+      <section id="selected-info" class="selected-info" aria-label="Unidad seleccionada">
+        <span class="hint-idle">Selecciona una unidad del escuadrón</span>
+      </section>
+      <nav id="weapon-buttons" class="weapon-buttons" aria-label="Arsenal de la unidad seleccionada">
+        <!-- botones de arma generados por app.js -->
+      </nav>
+      <div class="action-controls">
+        <button type="button" id="btn-cancel" class="btn btn-ghost" disabled>✕ CANCELAR</button>
+        <button type="button" id="btn-wait" class="btn btn-ghost" disabled>⏸ ESPERAR</button>
+        <button type="button" id="btn-endturn" class="btn btn-primary">FIN DE TURNO ⏭</button>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ============================ MODALES ============================ -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+
+    <div id="modal-briefing" class="modal modal-briefing hidden" role="dialog" aria-labelledby="brief-title">
+      <header class="modal-head brief-head">
+        <p class="modal-kicker">INFORME DE MISIÓN</p>
+        <h2 id="brief-title" class="modal-title">—</h2>
+        <p id="brief-type" class="brief-type">—</p>
+      </header>
+      <div class="modal-body">
+        <p id="brief-body" class="brief-body">—</p>
+        <h3 class="brief-sub">Directivas</h3>
+        <ul id="brief-objectives" class="brief-objectives"></ul>
+      </div>
+      <footer class="modal-foot">
+        <button type="button" id="btn-deploy" class="btn btn-primary btn-deploy">▶ DESEMBARCAR ESCUADRÓN</button>
+      </footer>
+    </div>
+
+    <div id="modal-result" class="modal modal-result hidden" role="dialog" aria-labelledby="result-title">
+      <header class="modal-head">
+        <h2 id="result-title" class="modal-title">—</h2>
+        <p id="result-sub" class="result-sub">—</p>
+      </header>
+      <div class="modal-body">
+        <div id="result-stats" class="result-stats"></div>
+      </div>
+      <footer class="modal-foot">
+        <button type="button" id="btn-retry" class="btn btn-ghost">↻ REINTENTAR</button>
+        <button type="button" id="btn-next-mission" class="btn btn-primary">▶ SIGUIENTE MISIÓN</button>
+        <button type="button" id="btn-to-menu" class="btn btn-ghost">☰ VOLVER AL MENÚ</button>
+      </footer>
+    </div>
+
+    <div id="modal-help" class="modal modal-help hidden" role="dialog" aria-labelledby="help-title">
+      <header class="modal-head">
+        <h2 id="help-title" class="modal-title">MANUAL DE CAMPO</h2>
+      </header>
+      <div class="modal-body help-body">
+        <section>
+          <h3>Objetivos</h3>
+          <ul>
+            <li><strong>Eliminación:</strong> destruye todas las unidades hostiles.</li>
+            <li><strong>Captura:</strong> mantén una unidad sobre la zona marcada al final de cada turno. Los hostiles en la zona retroceden el progreso.</li>
+            <li><strong>Escolta:</strong> lleva el convoy ATLAS-V a la zona de extracción. Si muere, misión fallida.</li>
+          </ul>
+        </section>
+        <section>
+          <h3>Combate</h3>
+          <ul>
+            <li><strong>PA (puntos de acción):</strong> mover cuesta 1 PA por casilla (+1 si subes altura). Cada arma tiene su coste.</li>
+            <li><strong>Calor:</strong> cada disparo calienta el reactor. A 100% el mecha se <em>apaga</em> un turno y sufre daño estructural.</li>
+            <li><strong>Flanqueo:</strong> atacar por detrás +50%, por el flanco +25% (el explorador lo sube a +50%).</li>
+            <li><strong>Altura:</strong> disparar desde un nivel superior +25% por nivel de ventaja.</li>
+            <li><strong>Cubierto:</strong> las casillas de chatarra reducen el daño recibido un 25%.</li>
+            <li><strong>Línea de visión:</strong> los muros y las elevaciones bloquean el fuego directo; los misiles balísticos los sobrevuelan.</li>
+          </ul>
+        </section>
+        <section>
+          <h3>Controles</h3>
+          <ul>
+            <li>Clic izquierdo: seleccionar, mover y disparar. Clic derecho o <kbd>Esc</kbd>: cancelar.</li>
+            <li><kbd>Tab</kbd>: cambiar de unidad con PA. Arrastra para desplazar la cámara, rueda para zoom, doble clic para centrar.</li>
+            <li>En táctil: toca para actuar, pellizca para zoom, arrastra para mover la cámara.</li>
+          </ul>
+        </section>
+      </div>
+      <footer class="modal-foot">
+        <button type="button" id="btn-help-close" class="btn btn-primary">ENTENDIDO</button>
+      </footer>
+    </div>
+
+    <div id="modal-confirm" class="modal modal-confirm hidden" role="dialog" aria-labelledby="confirm-title">
+      <header class="modal-head">
+        <h2 id="confirm-title" class="modal-title">CONFIRMAR ACCIÓN</h2>
+        <p id="confirm-text" class="confirm-text">—</p>
+      </header>
+      <footer class="modal-foot">
+        <button type="button" id="btn-confirm-yes" class="btn btn-danger">SÍ, BORRAR</button>
+        <button type="button" id="btn-confirm-no" class="btn btn-ghost">CANCELAR</button>
+      </footer>
+    </div>
+
+  </div>
+
+  <!-- ============================ SCRIPTS ============================ -->
+  <script src="js/grid.js"></script>
+  <script src="js/units.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/isoRender.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

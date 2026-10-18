@@ -1,0 +1,973 @@
+/* =========================================================================
+ * Mecha Grid Tactics — Hoja de estilos
+ * Tema "comando militar" premium: paleta HSL personalizada, paneles con
+ * glassmorphism, botones biselados (clip-path), microinteracciones y
+ * capa de líneas de barrido (scanlines) sobre toda la interfaz.
+ * Estructura de secciones y tokens conforme a DESIGN.md (§3 y §4.3).
+ * ========================================================================= */
+
+/* ------------------------------------------------------------------ */
+/* 1. Reset & Base (DESIGN.md §4.3)                                    */
+/* ------------------------------------------------------------------ */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+/* ------------------------------------------------------------------ */
+/* 2. Variables & Temas — tokens HSL (DESIGN.md §3.1)                  */
+/* ------------------------------------------------------------------ */
+:root {
+  --hue-military: 120;   /* acento aliado principal */
+  --hue-orange: 25;      /* hostiles / alerta       */
+  --hue-steel: 228;      /* base de acero oscuro    */
+
+  --bg-0: hsl(var(--hue-steel) 32% 4%);
+  --bg-1: hsl(var(--hue-steel) 30% 8%);
+  --bg-2: hsl(var(--hue-steel) 26% 12%);
+
+  --glass: hsl(var(--hue-steel) 42% 14% / 0.55);
+  --glass-strong: hsl(var(--hue-steel) 45% 10% / 0.82);
+  --glass-brd: hsl(var(--hue-steel) 35% 65% / 0.14);
+  --glass-brd-hi: hsl(var(--hue-military) 60% 60% / 0.45);
+
+  --ink: hsl(var(--hue-steel) 25% 92%);
+  --ink-dim: hsl(var(--hue-steel) 14% 62%);
+  --ink-faint: hsl(var(--hue-steel) 12% 42%);
+
+  --mil: hsl(var(--hue-military) 60% 58%);
+  --mil-hi: hsl(var(--hue-military) 75% 70%);
+  --mil-soft: hsl(var(--hue-military) 70% 52% / 0.16);
+
+  --org: hsl(var(--hue-orange) 95% 58%);
+  --org-soft: hsl(var(--hue-orange) 95% 52% / 0.16);
+
+  --ok: hsl(150 65% 55%);
+  --warn: hsl(38 95% 60%);
+  --danger: hsl(4 90% 58%);
+
+  --font-display: 'Outfit', 'Inter', 'Segoe UI', sans-serif;
+  --font-body: 'Inter', 'Segoe UI', sans-serif;
+
+  --chamfer: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
+  --chamfer-sm: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+
+  --ease: cubic-bezier(0.4, 0, 0.2, 1); /* curva estándar de transiciones (DESIGN.md §3.4) */
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. Tipografía & Layout — base del tema (consume los tokens HSL)     */
+/* ------------------------------------------------------------------ */
+body {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  color: var(--ink);
+  background:
+    radial-gradient(1200px 700px at 70% -10%, hsl(var(--hue-steel) 40% 14% / 0.9), transparent 60%),
+    radial-gradient(900px 600px at 15% 110%, hsl(var(--hue-military) 55% 10% / 0.5), transparent 55%),
+    linear-gradient(180deg, var(--bg-1), var(--bg-0));
+  overflow: hidden;
+}
+
+/* Capa de líneas de barrido sobre toda la interfaz */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0 3px,
+    hsl(var(--hue-steel) 50% 2% / 0.22) 3px 4px
+  );
+  mix-blend-mode: overlay;
+}
+
+.hidden { display: none !important; }
+
+kbd {
+  font-family: var(--font-display);
+  font-size: 0.6875rem;
+  padding: 1px 6px;
+  border: 1px solid var(--glass-brd);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--bg-2);
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. Tipografía & Layout — Pantallas                                 */
+/* ------------------------------------------------------------------ */
+.screen {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* -------------------- 4. Componentes — Menú ------------------------ */
+.screen-menu {
+  overflow-y: auto;
+  align-items: center;
+  padding: 34px 18px 26px;
+}
+
+.menu-hero {
+  text-align: center;
+  max-width: 720px;
+  margin-bottom: 30px;
+}
+
+.hero-kicker {
+  font-family: var(--font-display);
+  font-size: 0.6875rem;
+  letter-spacing: 0.42em;
+  color: var(--mil);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  animation: fadeUp 0.5s ease both;
+}
+
+#game-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.125rem, 6vw, 3.625rem);
+  letter-spacing: 0.08em;
+  line-height: 1;
+  background: linear-gradient(180deg, hsl(0 0% 96%), hsl(var(--hue-steel) 20% 55%));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 60px hsl(var(--hue-military) 80% 50% / 0.25);
+  animation: fadeUp 0.55s 0.06s ease both;
+}
+
+.hero-sub {
+  margin-top: 14px;
+  color: var(--ink-dim);
+  font-size: 0.90625rem;
+  line-height: 1.65;
+  animation: fadeUp 0.6s 0.12s ease both;
+}
+
+.hero-sub strong { color: var(--mil-hi); font-weight: 600; }
+
+.menu-progress {
+  margin-top: 16px;
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  color: var(--warn);
+  border: 1px solid hsl(38 95% 60% / 0.35);
+  padding: 5px 16px;
+  background: hsl(38 95% 60% / 0.07);
+  clip-path: var(--chamfer-sm);
+  animation: fadeUp 0.6s 0.18s ease both;
+}
+
+.menu-grid {
+  width: min(1040px, 100%);
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 20px;
+  animation: fadeUp 0.6s 0.22s ease both;
+}
+
+.menu-block {
+  background: var(--glass);
+  border: 1px solid var(--glass-brd);
+  border-radius: 14px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  padding: 22px;
+  /* Sombra en capas (DESIGN.md §3.2): base cercana + halo profundo */
+  box-shadow: 0 2px 6px -1px hsl(228 60% 2% / 0.4), 0 24px 60px hsl(228 60% 2% / 0.55);
+}
+
+.menu-block h2 {
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  letter-spacing: 0.22em;
+  color: var(--ink);
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px dashed var(--glass-brd);
+}
+
+/* Tarjetas de misión */
+.mission-cards { display: flex; flex-direction: column; gap: 10px; }
+
+.mission-card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--font-body);
+  text-align: left;
+  padding: 12px 16px;
+  cursor: pointer;
+  color: var(--ink);
+  background: hsl(var(--hue-steel) 30% 12% / 0.7);
+  border: 1px solid var(--glass-brd);
+  border-left: 3px solid var(--glass-brd);
+  clip-path: var(--chamfer-sm);
+  transition: background 0.18s var(--ease), border-color 0.18s var(--ease), transform 0.18s var(--ease), box-shadow 0.18s var(--ease);
+}
+
+.mission-card:hover:not(:disabled) {
+  background: hsl(var(--hue-steel) 35% 16% / 0.85);
+  border-left-color: var(--mil);
+  transform: translateX(4px);
+  box-shadow: -4px 0 22px hsl(var(--hue-military) 70% 45% / 0.18);
+}
+
+.mission-card:active:not(:disabled) { transform: translateX(2px) scale(0.99); }
+
+.mission-card.locked { opacity: 0.38; cursor: not-allowed; filter: saturate(0.4); }
+
+.mission-card.done { border-left-color: var(--ok); }
+.mission-card.done .mc-state { color: var(--ok); }
+.mission-card.done:hover { border-left-color: var(--ok); box-shadow: -4px 0 22px hsl(150 70% 45% / 0.2); }
+
+.mc-num {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--mil);
+}
+
+.mission-card.done .mc-num { color: var(--ok); }
+
+.mc-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+
+.mc-name {
+  font-family: var(--font-display);
+  font-size: 0.90625rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.mc-type { font-size: 0.6875rem; color: var(--ink-faint); letter-spacing: 0.05em; }
+
+.mc-state {
+  font-family: var(--font-display);
+  font-size: 0.65625rem;
+  letter-spacing: 0.14em;
+  color: var(--warn);
+  white-space: nowrap;
+}
+
+.mission-card:not(.done):not(.locked) .mc-state { color: var(--mil-hi); }
+
+.btn-continue { width: 100%; margin-top: 16px; }
+
+/* Personalización del escuadrón */
+.squad-rows { display: flex; flex-direction: column; gap: 10px; }
+
+.squad-row {
+  display: grid;
+  grid-template-columns: 30px 1fr 86px;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  background: hsl(var(--hue-steel) 30% 10% / 0.65);
+  border: 1px solid var(--glass-brd);
+  transition: border-color 0.2s var(--ease), background 0.2s var(--ease);
+}
+
+.squad-row:hover { border-color: var(--glass-brd-hi); background: hsl(var(--hue-steel) 35% 14% / 0.7); }
+
+.sq-icon { font-size: 1.125rem; text-align: center; }
+
+.sq-info { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; }
+.sq-info b { font-family: var(--font-display); font-size: 0.8125rem; letter-spacing: 0.05em; }
+.sq-info small { color: var(--ink-faint); font-size: 0.65625rem; }
+
+.sq-stats { font-size: 0.625rem; color: var(--ink-faint); letter-spacing: 0.04em; }
+
+.sq-input {
+  grid-column: 1 / -1;
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--mil-hi);
+  background: hsl(var(--hue-steel) 40% 6% / 0.8);
+  border: 1px solid var(--glass-brd);
+  padding: 7px 10px;
+  outline: none;
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+.sq-input:focus {
+  border-color: var(--mil);
+  box-shadow: 0 0 0 2px var(--mil-soft);
+}
+
+.accent-heading {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  color: var(--ink-dim);
+  margin: 20px 0 10px;
+}
+
+.accent-swatches { display: flex; gap: 10px; }
+
+.accent-swatch {
+  width: 42px;
+  height: 30px;
+  border: 1px solid var(--glass-brd);
+  cursor: pointer;
+  background:
+    linear-gradient(135deg,
+      hsl(var(--swatch-hue) 70% 55%) 0 50%,
+      hsl(var(--swatch-hue) 75% 35%) 50% 100%);
+  clip-path: var(--chamfer-sm);
+  transition: transform 0.15s var(--ease), box-shadow 0.15s var(--ease);
+}
+
+.accent-swatch:hover { transform: translateY(-3px); }
+
+.accent-swatch.active {
+  box-shadow: 0 0 0 2px var(--bg-0), 0 0 0 4px hsl(var(--swatch-hue) 75% 55%);
+  transform: translateY(-3px);
+}
+
+.menu-block .btn-danger { width: 100%; margin-top: 20px; }
+
+.menu-foot {
+  margin-top: 26px;
+  text-align: center;
+  color: var(--ink-faint);
+  font-size: 0.6875rem;
+  line-height: 1.8;
+  letter-spacing: 0.04em;
+  animation: fadeUp 0.6s 0.3s ease both;
+}
+
+/* ------------------- 4. Componentes — Batalla ---------------------- */
+.screen-battle { background: transparent; }
+
+.battle-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: linear-gradient(180deg, var(--glass-strong), hsl(var(--hue-steel) 40% 8% / 0.55));
+  border-bottom: 1px solid var(--glass-brd);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  z-index: 5;
+}
+
+.mission-chip {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  color: var(--warn);
+  border: 1px solid hsl(var(--hue-orange) 95% 55% / 0.4);
+  background: var(--org-soft);
+  padding: 4px 10px;
+  letter-spacing: 0.1em;
+  clip-path: var(--chamfer-sm);
+}
+
+.mission-name-hud {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.875rem;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.objective-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.objective-label {
+  font-family: var(--font-display);
+  font-size: 0.625rem;
+  letter-spacing: 0.25em;
+  color: var(--ink-faint);
+  border-right: 1px solid var(--glass-brd);
+  padding-right: 10px;
+  white-space: nowrap;
+}
+
+.objective-hud {
+  font-size: 0.75rem;
+  color: var(--mil-hi);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cap-bar {
+  width: 90px;
+  height: 8px;
+  background: hsl(var(--hue-steel) 30% 8%);
+  border: 1px solid var(--glass-brd);
+}
+
+.cap-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--mil), var(--mil-hi)); transition: width 0.4s var(--ease); }
+.cap-nums { font-family: var(--font-display); font-size: 0.6875rem; color: var(--mil-hi); }
+
+.turn-counter {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  color: var(--warn);
+  border: 1px dashed hsl(38 95% 60% / 0.4);
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+
+.battle-body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+/* Panel del escuadrón */
+.roster-panel {
+  width: 280px;
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  gap: 8px;
+  background: var(--glass);
+  border-right: 1px solid var(--glass-brd);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  overflow: hidden;
+}
+
+.panel-title {
+  font-family: var(--font-display);
+  font-size: 0.6875rem;
+  letter-spacing: 0.3em;
+  color: var(--ink-dim);
+  margin-bottom: 4px;
+  flex-shrink: 0;
+}
+
+.roster-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  flex-shrink: 0;
+  max-height: 46%;
+  padding-right: 2px;
+}
+
+.roster-unit {
+  display: grid;
+  grid-template-columns: 26px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  font-family: var(--font-body);
+  text-align: left;
+  padding: 8px 10px;
+  color: var(--ink);
+  background: hsl(var(--hue-steel) 30% 10% / 0.6);
+  border: 1px solid var(--glass-brd);
+  border-left: 3px solid var(--glass-brd);
+  transition: border-color 0.15s var(--ease), background 0.15s var(--ease), transform 0.15s var(--ease);
+}
+
+.roster-unit:hover:not(:disabled) { border-left-color: var(--mil); transform: translateX(2px); }
+
+.roster-unit.selected {
+  border-color: var(--glass-brd-hi);
+  border-left: 3px solid var(--mil);
+  background: var(--mil-soft);
+  box-shadow: inset 0 0 18px hsl(var(--hue-military) 70% 40% / 0.12);
+}
+
+.roster-unit.convoy { border-left: 3px solid var(--warn); }
+.roster-unit.convoy.selected { border-left-color: var(--warn); background: var(--org-soft); }
+
+.roster-unit.dead { opacity: 0.35; filter: grayscale(0.9); text-decoration: line-through; }
+
+.ru-icon { font-size: 1rem; text-align: center; }
+.ru-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ru-name { font-family: var(--font-display); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; white-space: nowrap; }
+.ru-stun { font-style: normal; font-size: 0.5625rem; color: var(--org); letter-spacing: 0.12em; }
+.ru-type { font-size: 0.59375rem; color: var(--ink-faint); }
+
+.ru-bars { display: flex; flex-direction: column; gap: 3px; }
+
+.bar {
+  display: block;
+  width: 118px;
+  height: 5px;
+  background: hsl(var(--hue-steel) 30% 7%);
+  border: 1px solid hsl(var(--hue-steel) 30% 20% / 0.6);
+}
+
+.bar i { display: block; height: 100%; transition: width 0.35s var(--ease); }
+
+.bar.hp i { background: linear-gradient(90deg, hsl(120 60% 40%), hsl(140 65% 52%)); }
+.bar.heat i { background: linear-gradient(90deg, hsl(30 90% 45%), hsl(8 95% 55%)); }
+
+.ru-nums { font-size: 0.5625rem; color: var(--ink-faint); letter-spacing: 0.05em; }
+
+.pips { display: flex; gap: 3px; flex-wrap: wrap; max-width: 34px; justify-content: flex-end; }
+
+.pip {
+  width: 7px;
+  height: 12px;
+  background: hsl(var(--hue-steel) 30% 18%);
+  border: 1px solid hsl(var(--hue-steel) 30% 28% / 0.7);
+  transition: background 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+.pip.on {
+  background: var(--mil);
+  box-shadow: 0 0 6px hsl(var(--hue-military) 70% 50% / 0.6);
+}
+
+.log-title { margin-top: 6px; }
+
+.battle-log {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.71875rem;
+  line-height: 1.5;
+  padding-right: 4px;
+}
+
+.log-entry {
+  padding: 6px 9px;
+  background: hsl(var(--hue-steel) 35% 9% / 0.7);
+  border-left: 2px solid var(--glass-brd);
+  color: var(--ink-dim);
+  animation: logIn 0.3s ease both;
+}
+
+.log-entry b { color: var(--ink); }
+.log-entry .tag { color: var(--warn); font-size: 0.625rem; letter-spacing: 0.05em; }
+.log-entry.ok { border-left-color: var(--ok); }
+.log-entry.bad { border-left-color: var(--danger); }
+.log-entry.warn { border-left-color: var(--warn); }
+
+/* Escenario del canvas */
+.battle-stage {
+  flex: 1;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+#game-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.turn-banner {
+  position: absolute;
+  top: 14%;
+  left: 50%;
+  transform: translateX(-50%) scale(0.9);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.375rem, 3.4vw, 2.125rem);
+  letter-spacing: 0.3em;
+  text-align: center;
+  padding: 12px 34px;
+  color: var(--ink);
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-brd);
+  border-top: 2px solid var(--mil);
+  border-bottom: 2px solid var(--mil);
+  clip-path: var(--chamfer);
+  opacity: 0;
+  pointer-events: none;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.turn-banner.show { animation: bannerIn 1.4s ease both; }
+.turn-banner.enemy { border-top-color: var(--org); border-bottom-color: var(--org); }
+.turn-banner.ally { border-top-color: var(--mil); border-bottom-color: var(--mil); }
+
+.hint-bar {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(92%, 760px);
+  font-size: 0.75rem;
+  color: var(--ink-dim);
+  text-align: center;
+  padding: 8px 18px;
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-brd);
+  border-radius: 999px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  pointer-events: none;
+  transition: color 0.3s var(--ease);
+}
+
+.tile-tooltip {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  font-family: var(--font-display);
+  font-size: 0.65625rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+  padding: 6px 12px;
+  background: hsl(var(--hue-steel) 45% 6% / 0.8);
+  border: 1px solid var(--glass-brd);
+  clip-path: var(--chamfer-sm);
+  pointer-events: none;
+  max-width: 46%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Barra de acciones */
+.action-bar {
+  display: grid;
+  grid-template-columns: 300px 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  background: linear-gradient(0deg, var(--glass-strong), hsl(var(--hue-steel) 40% 8% / 0.5));
+  border-top: 1px solid var(--glass-brd);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  z-index: 5;
+}
+
+.selected-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hint-idle { color: var(--ink-faint); font-size: 0.75rem; letter-spacing: 0.06em; }
+
+.si-icon { font-size: 1.5rem; }
+
+.si-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.si-main b { font-family: var(--font-display); font-size: 0.875rem; letter-spacing: 0.08em; }
+.si-main small { color: var(--ink-faint); font-size: 0.625rem; letter-spacing: 0.1em; }
+.si-stats { font-size: 0.6875rem; color: var(--ink-dim); }
+.si-passive { font-size: 0.65625rem; color: var(--mil-hi); opacity: 0.85; max-width: 16.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.weapon-buttons {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 2px;
+}
+
+.weapon-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-family: var(--font-body);
+  text-align: left;
+  color: var(--ink);
+  background: hsl(var(--hue-steel) 30% 12% / 0.75);
+  border: 1px solid var(--glass-brd);
+  border-top: 2px solid var(--glass-brd);
+  padding: 9px 14px;
+  white-space: nowrap;
+  cursor: pointer;
+  clip-path: var(--chamfer-sm);
+  transition: background 0.16s var(--ease), border-color 0.16s var(--ease), transform 0.16s var(--ease), box-shadow 0.16s var(--ease);
+}
+
+.weapon-btn b { font-family: var(--font-display); font-size: 0.8125rem; letter-spacing: 0.1em; }
+.wb-stats { font-size: 0.625rem; color: var(--ink-faint); letter-spacing: 0.03em; }
+
+.weapon-btn:hover:not(.disabled) {
+  background: hsl(var(--hue-steel) 40% 18% / 0.85);
+  border-top-color: var(--mil);
+  transform: translateY(-2px);
+}
+
+.weapon-btn.active {
+  background: var(--mil-soft);
+  border-color: var(--glass-brd-hi);
+  border-top: 2px solid var(--mil);
+  box-shadow: 0 0 18px hsl(var(--hue-military) 70% 45% / 0.25);
+}
+
+.weapon-btn.disabled { opacity: 0.4; cursor: not-allowed; }
+
+.action-controls { display: flex; gap: 10px; }
+
+/* ------------------------------------------------------------------ */
+/* 4. Componentes — Botones                                           */
+/* ------------------------------------------------------------------ */
+.btn {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.78125rem;
+  letter-spacing: 0.14em;
+  color: var(--ink);
+  background: hsl(var(--hue-steel) 30% 14% / 0.85);
+  border: 1px solid var(--glass-brd);
+  padding: 10px 20px;
+  cursor: pointer;
+  clip-path: var(--chamfer-sm);
+  transition: background 0.16s var(--ease), box-shadow 0.16s var(--ease), transform 0.16s var(--ease), color 0.16s var(--ease);
+}
+
+.btn:hover:not(:disabled) {
+  background: hsl(var(--hue-steel) 35% 20% / 0.9);
+  transform: translateY(-1px);
+}
+
+.btn:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.btn-primary {
+  background: linear-gradient(135deg, hsl(var(--hue-military) 55% 26%), hsl(var(--hue-military) 60% 16%));
+  border-color: hsl(var(--hue-military) 60% 45% / 0.5);
+  color: hsl(var(--hue-military) 90% 85%);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, hsl(var(--hue-military) 60% 32%), hsl(var(--hue-military) 65% 20%));
+  box-shadow: 0 0 22px hsl(var(--hue-military) 70% 40% / 0.35);
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, hsl(4 60% 26%), hsl(4 70% 14%));
+  border-color: hsl(4 80% 45% / 0.5);
+  color: hsl(4 90% 88%);
+}
+
+.btn-danger:hover:not(:disabled) { box-shadow: 0 0 22px hsl(4 90% 40% / 0.35); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink-dim);
+}
+
+.btn-ghost:hover:not(:disabled) { color: var(--ink); background: hsl(var(--hue-steel) 30% 16% / 0.6); }
+
+.btn-icon {
+  padding: 6px 11px;
+  font-size: 0.875rem;
+  letter-spacing: 0;
+}
+
+/* Accesibilidad (DESIGN.md §3.4): indicador de foco visible en toda la
+   interfaz. Los controles biselados con clip-path recortan el outline
+   exterior, así que reciben un anillo interior equivalente. */
+:focus-visible { outline: 2px solid var(--mil-hi); outline-offset: 2px; }
+
+/* El campo de nombre del escuadrón ya define su propio anillo al enfocarse */
+.sq-input:focus-visible { outline: none; }
+
+.btn:focus-visible,
+.mission-card:focus-visible,
+.weapon-btn:focus-visible,
+.accent-swatch:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--mil-hi);
+}
+
+/* ------------------------------------------------------------------ */
+/* 4. Componentes — Modales                                           */
+/* ------------------------------------------------------------------ */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: hsl(var(--hue-steel) 45% 3% / 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: fadeIn 0.25s ease both;
+}
+
+.modal {
+  width: min(560px, 100%);
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, hsl(var(--hue-steel) 40% 13% / 0.95), hsl(var(--hue-steel) 42% 8% / 0.97));
+  border: 1px solid var(--glass-brd);
+  border-top: 2px solid var(--mil);
+  border-radius: 6px;
+  box-shadow: 0 40px 90px hsl(228 70% 2% / 0.8), 0 0 40px hsl(var(--hue-military) 70% 30% / 0.1);
+  animation: modalIn 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  overflow: hidden;
+}
+
+.modal-head { padding: 22px 26px 0; }
+.modal-kicker { font-family: var(--font-display); font-size: 0.625rem; letter-spacing: 0.4em; color: var(--mil); margin-bottom: 0.5rem; }
+.modal-title { font-family: var(--font-display); font-size: 1.375rem; letter-spacing: 0.12em; }
+.modal-title.win { color: var(--ok); }
+.modal-title.lose { color: var(--danger); }
+
+.brief-type { margin-top: 0.375rem; font-size: 0.6875rem; letter-spacing: 0.14em; color: var(--warn); }
+
+.modal-body { padding: 1rem 1.625rem 1.375rem; overflow-y: auto; font-size: 0.8125rem; line-height: 1.7; color: var(--ink-dim); }
+
+.brief-body { color: var(--ink-dim); }
+
+.brief-sub, .help-body h3 {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  letter-spacing: 0.22em;
+  color: var(--ink);
+  margin: 16px 0 8px;
+}
+
+.brief-objectives, .help-body ul { padding-left: 18px; display: flex; flex-direction: column; gap: 5px; }
+.brief-enemies { margin-top: 0.25rem; font-size: 0.71875rem; color: var(--ink-faint); }
+.brief-objectives b, .help-body strong { color: var(--mil-hi); }
+.help-body section { margin-bottom: 14px; }
+.help-body kbd { margin: 0 2px; }
+
+.result-sub { margin-top: 0.375rem; font-size: 0.78125rem; color: var(--ink-dim); }
+
+.result-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 6px; }
+
+.result-stats div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 16px;
+  background: hsl(var(--hue-steel) 30% 9% / 0.8);
+  border: 1px solid var(--glass-brd);
+}
+
+.result-stats span { font-size: 0.65625rem; letter-spacing: 0.1em; color: var(--ink-faint); text-transform: uppercase; }
+.result-stats b { font-family: var(--font-display); font-size: 1.25rem; color: var(--mil-hi); }
+
+.confirm-text { margin-top: 0.625rem; font-size: 0.8125rem; color: var(--ink-dim); line-height: 1.6; }
+
+.modal-foot {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  padding: 0 26px 24px;
+}
+
+.btn-deploy { flex: 1; text-align: center; font-size: 0.875rem; padding: 0.8125rem 1.25rem; animation: pulseGlow 1.6s 0.4s ease-in-out infinite; }
+
+/* ------------------------------------------------------------------ */
+/* 5. Utilidades y Animaciones                                        */
+/* ------------------------------------------------------------------ */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes logIn {
+  from { opacity: 0; transform: translateX(-6px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(18px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes bannerIn {
+  0% { opacity: 0; transform: translateX(-50%) scale(0.8); letter-spacing: 0.1em; }
+  12% { opacity: 1; transform: translateX(-50%) scale(1); letter-spacing: 0.3em; }
+  82% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(-50%) scale(0.94); }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 hsl(var(--hue-military) 70% 40% / 0); }
+  50% { box-shadow: 0 0 26px hsl(var(--hue-military) 70% 40% / 0.4); }
+}
+
+/* ------------------------------------------------------------------ */
+/* 5. Utilidades — Barras de desplazamiento                           */
+/* ------------------------------------------------------------------ */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: hsl(var(--hue-steel) 30% 6%); }
+::-webkit-scrollbar-thumb { background: hsl(var(--hue-military) 25% 26%); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: hsl(var(--hue-military) 35% 36%); }
+
+/* ------------------------------------------------------------------ */
+/* 6. Responsive — Media Queries (DESIGN.md §4.3)                     */
+/* ------------------------------------------------------------------ */
+@media (max-width: 940px) {
+  .menu-grid { grid-template-columns: 1fr; }
+  .screen-menu { padding: 22px 14px; }
+}
+
+@media (max-width: 860px) {
+  .battle-body { flex-direction: column; }
+
+  .roster-panel {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 10px;
+    border-right: none;
+    border-bottom: 1px solid var(--glass-brd);
+    padding: 10px;
+    max-height: 34dvh;
+  }
+
+  .panel-title { width: 100%; margin: 0; }
+  .roster-list { flex-direction: row; width: 100%; max-height: none; overflow-x: auto; }
+  .roster-unit { min-width: 200px; flex-shrink: 0; }
+  .ru-bars { display: none; }
+
+  .log-title { display: none; }
+  .battle-log { display: none; }
+
+  .action-bar { grid-template-columns: 1fr; gap: 8px; }
+  .selected-info, .action-controls { width: 100%; }
+  .action-controls { justify-content: stretch; }
+  .action-controls .btn { flex: 1; padding: 10px 8px; }
+
+  .mission-name-hud, .objective-label { display: none; }
+  .hint-bar { font-size: 0.6875rem; padding: 0.4375rem 0.875rem; text-align: left; left: 0.625rem; right: 0.625rem; transform: none; max-width: none; }
+  .tile-tooltip { display: none; }
+}
+
+@media (pointer: coarse) {
+  .btn { padding: 12px 18px; }
+  .weapon-btn { padding: 11px 16px; }
+  #game-canvas { cursor: default; }
+}
